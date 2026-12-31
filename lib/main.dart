@@ -8,19 +8,26 @@ import 'services/favorites_service.dart';
 
 Future<void> main() => runWithSentry(_start);
 
+/// The theme for a saved index. A missing or unknown one must not stop the app
+/// from opening, so it means the system theme.
+ThemeMode themeModeFromSaved(int? index) =>
+    index != null && index >= 0 && index < ThemeMode.values.length
+        ? ThemeMode.values[index]
+        : ThemeMode.system;
+
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Load saved preferences
   final prefs = await SharedPreferences.getInstance();
-  final themeIndex = prefs.getInt('theme_mode') ?? 0;
+  final themeMode = themeModeFromSaved(prefs.getInt('theme_mode'));
   final language = prefs.getString('language') ?? 'en';
 
   // Initialize favorites persistence
   await FavoritesService.init();
 
   runApp(BookChaowalitPortfolioApp(
-    initialThemeMode: ThemeMode.values[themeIndex],
+    initialThemeMode: themeMode,
     initialLanguage: language,
   ));
 }
